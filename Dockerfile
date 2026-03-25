@@ -1,6 +1,5 @@
 FROM node:20-slim
 
-# Install Playwright system dependencies for Chromium
 RUN apt-get update && apt-get install -y --no-install-recommends \
     libnss3 libatk1.0-0 libatk-bridge2.0-0 libcups2 libdrm2 \
     libxkbcommon0 libxcomposite1 libxdamage1 libxrandr2 libgbm1 \
@@ -11,15 +10,15 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 
 WORKDIR /app
 
-COPY package.json ./
-COPY frontend/package.json ./frontend/
-
-RUN npm install
-
 COPY . .
 
-EXPOSE 3000
+RUN npm install --ignore-scripts
 
+RUN npx playwright install chromium
+
+RUN cd frontend && npm install && npx vite build
+
+EXPOSE 3000
 ENV NODE_ENV=production
 ENV PORT=3000
 
